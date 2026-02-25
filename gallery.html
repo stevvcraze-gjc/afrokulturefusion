@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Africa Kulture Festival – Gallery</title>
+  <style>
+    /* Lightbox styles */
+    .lightbox {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      padding-top: 60px;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.9);
+    }
+
+    .lightbox-content {
+      margin: auto;
+      display: block;
+      max-width: 90%;
+      max-height: 80%;
+      object-fit: contain;
+    }
+
+    .lightbox-content, #lightbox-caption {
+      animation-name: zoom;
+      animation-duration: 0.6s;
+    }
+
+    @keyframes zoom {
+      from {transform:scale(0)}
+      to {transform:scale(1)}
+    }
+
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 35px;
+      color: #f1f1f1;
+      font-size: 40px;
+      font-weight: bold;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: #bbb;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    #lightbox-caption {
+      margin: 20px auto;
+      width: 80%;
+      max-width: 700px;
+      text-align: center;
+      color: #ccc;
+      padding: 10px 0;
+      height: 150px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f7f7f7;
+      color: #222;
+    }
+
+    header {
+      background: #1ea33b;
+      color: #fff;
+      padding: 1rem 1.5rem;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Gallery grid */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .gallery-item {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .caption {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.9rem;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 2rem 0 1rem;
+      flex-wrap: wrap;
+    }
+
+    .pagination button {
+      padding: 0.5rem 0.9rem;
+      border: 1px solid #ccc;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .pagination button:hover {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+
+    .pagination button.active {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+      cursor: default;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 0;
+      font-size: 0.85rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Africa Kulture Festival</h2>
+  </header>
+
+  <div class="container">
+    <h1>Gallery</h1>
+
+    <div id="gallery" class="gallery"></div>
+
+    <div id="pagination" class="pagination"></div>
+  </div>
+
+  <footer>
+    &copy; <span id="year"></span> Africa Kulture Festival
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox">
+    <span class="close">&times;</span>
+    <img class="lightbox-content" id="lightbox-img">
+    <div id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    // ==============================
+    // CONFIG
+    // ==============================
+    const IMAGES_PER_PAGE = 5;
+
+    // Replace these image URLs with your real festival photos
+    const images = [
+      { src: "pics/DSC_3845.JPG", caption: "DSC_3845" },
+      { src: "pics/DSC_3861.JPG", caption: "DSC_3861" },
+      { src: "pics/DSC_3874.JPG", caption: "DSC_3874" },
+      { src: "pics/DSC_3892.JPG", caption: "DSC_3892" },
+      { src: "pics/DSC_3908.JPG", caption: "DSC_3908" },
+      { src: "pics/DSC_3915.JPG", caption: "DSC_3915" },
+      { src: "pics/DSC_3929.JPG", caption: "DSC_3929" },
+      { src: "pics/DSC_3968.JPG", caption: "DSC_3968" },
+      { src: "pics/IMG_3657.JPG", caption: "IMG_3657" },
+      { src: "pics/IMG_8622.JPG", caption: "IMG_8622" },
+      { src: "pics/IMG_8627.JPG", caption: "IMG_8627" },
+      { src: "pics/IMG_8632.JPG", caption: "IMG_8632" },
+      { src: "pics/IMG_8638.JPG", caption: "IMG_8638" },
+      { src: "pics/IMG_8640.JPG", caption: "IMG_8640" },
+      { src: "pics/IMG_8645.JPG", caption: "IMG_8645" },
+      { src: "pics/IMG_8647.JPG", caption: "IMG_8647" },
+      { src: "pics/IMG_8651.JPG", caption: "IMG_8651" },
+      { src: "pics/IMG_8653.JPG", caption: "IMG_8653" },
+      { src: "pics/IMG_8669.JPG", caption: "IMG_8669" },
+      { src: "pics/IMG_8682.JPG", caption: "IMG_8682" },
+      { src: "pics/IMG_8699.JPG", caption: "IMG_8699" },
+      { src: "pics/IMG_8709.JPG", caption: "IMG_8709" },
+      { src: "pics/IMG_8728.JPG", caption: "IMG_8728" },
+      { src: "pics/IMG_8733.JPG", caption: "IMG_8733" },
+      { src: "pics/IMG_8740.JPG", caption: "IMG_8740" },
+      { src: "pics2/2026-01-16 at 16.38.33 (1).jpeg", caption: "Gallery Image 1" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.33.jpeg", caption: "Gallery Image 2" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.34 (1).jpeg", caption: "Gallery Image 3" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.34 (2).jpeg", caption: "Gallery Image 4" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.34.jpeg", caption: "Gallery Image 5" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.35 (1).jpeg", caption: "Gallery Image 6" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.35.jpeg", caption: "Gallery Image 7" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.36 (1).jpeg", caption: "Gallery Image 8" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.36 (2).jpeg", caption: "Gallery Image 9" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.36.jpeg", caption: "Gallery Image 10" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.37 (1).jpeg", caption: "Gallery Image 11" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.37 (2).jpeg", caption: "Gallery Image 12" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.37.jpeg", caption: "Gallery Image 13" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.38 (1).jpeg", caption: "Gallery Image 14" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.38.jpeg", caption: "Gallery Image 15" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.39 (1).jpeg", caption: "Gallery Image 16" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.39 (2).jpeg", caption: "Gallery Image 17" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.39.jpeg", caption: "Gallery Image 18" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.40 (1).jpeg", caption: "Gallery Image 19" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.40.jpeg", caption: "Gallery Image 20" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.43 (1).jpeg", caption: "Gallery Image 21" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.43.jpeg", caption: "Gallery Image 22" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.44 (1).jpeg", caption: "Gallery Image 23" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.44 (2).jpeg", caption: "Gallery Image 24" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.44.jpeg", caption: "Gallery Image 25" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.38.45.jpeg", caption: "Gallery Image 26" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.09.jpeg", caption: "Gallery Image 27" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.10 (1).jpeg", caption: "Gallery Image 28" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.10.jpeg", caption: "Gallery Image 29" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.11 (1).jpeg", caption: "Gallery Image 30" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.11 (2).jpeg", caption: "Gallery Image 31" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.11.jpeg", caption: "Gallery Image 32" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.12 (1).jpeg", caption: "Gallery Image 33" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.12 (2).jpeg", caption: "Gallery Image 34" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.12.jpeg", caption: "Gallery Image 35" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.13 (1).jpeg", caption: "Gallery Image 36" },
+      { src: "pics2/WhatsApp Image 2026-01-16 at 16.39.13.jpeg", caption: "Gallery Image 37" }
+    ];
+
+    // ==============================
+    // STATE
+    // ==============================
+    let currentPage = 1;
+
+    const galleryEl = document.getElementById("gallery");
+    const paginationEl = document.getElementById("pagination");
+
+    // ==============================
+    // FUNCTIONS
+    // ==============================
+
+    function renderGallery(page) {
+      galleryEl.innerHTML = "";
+
+      const start = (page - 1) * IMAGES_PER_PAGE;
+      const end = start + IMAGES_PER_PAGE;
+      const pageImages = images.slice(start, end);
+
+      pageImages.forEach(img => {
+        const item = document.createElement("div");
+        item.className = "gallery-item";
+
+        const imgElement = document.createElement("img");
+        imgElement.src = img.src;
+        imgElement.alt = img.caption;
+        imgElement.style.cursor = "pointer";
+        imgElement.addEventListener("click", () => openLightbox(img.src, img.caption));
+
+        const captionDiv = document.createElement("div");
+        captionDiv.className = "caption";
+        captionDiv.textContent = img.caption;
+
+        item.appendChild(imgElement);
+        item.appendChild(captionDiv);
+
+        galleryEl.appendChild(item);
+      });
+    }
+
+    function renderPagination() {
+      paginationEl.innerHTML = "";
+
+      const totalPages = Math.ceil(images.length / IMAGES_PER_PAGE);
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i;
+
+        if (i === currentPage) {
+          btn.classList.add("active");
+        }
+
+        btn.addEventListener("click", () => {
+          if (currentPage !== i) {
+            currentPage = i;
+            renderGallery(currentPage);
+            renderPagination();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+
+        paginationEl.appendChild(btn);
+      }
+    }
+
+    // Lightbox functions
+    function openLightbox(src, caption) {
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxCaption = document.getElementById("lightbox-caption");
+
+      lightbox.style.display = "block";
+      lightboxImg.src = src;
+      lightboxCaption.textContent = caption;
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").style.display = "none";
+    }
+
+    // Close lightbox when clicking on the close button or outside the image
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelector(".close").addEventListener("click", closeLightbox);
+      document.getElementById("lightbox").addEventListener("click", (e) => {
+        if (e.target === document.getElementById("lightbox")) {
+          closeLightbox();
+        }
+      });
+    });
+
+    // ==============================
+    // INIT
+    // ==============================
+    function init() {
+      document.getElementById("year").textContent = new Date().getFullYear();
+      renderGallery(currentPage);
+      renderPagination();
+    }
+
+    init();
+  </script>
+</body>
+</html>
